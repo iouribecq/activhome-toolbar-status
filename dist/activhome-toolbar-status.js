@@ -1,4 +1,4 @@
-// Activhome Toolbar Status - v0.1.6
+// Activhome Toolbar Status - v0.1.7
 // No build, no dependency.
 //
 // Type: custom:activhome-toolbar-status
@@ -47,6 +47,26 @@ const AH_STATUS_CATEGORIES = [
 
     stateLabel: "Lumière · Allumée",
   },
+  ,
+  {
+    id: "covers",
+    title: "Stores ouverts",
+    icon: "mdi:blinds-open",
+    inactiveIcon: "mdi:blinds",
+
+    domains: ["cover"],
+
+    isActive: ({ state }) =>
+      state === "open" || state === "opening",
+
+    action: {
+      domain: "cover",
+      service: "close_cover",
+      label: "FERMER",
+    },
+
+    stateLabel: "Store · Ouvert",
+  }
 ];
 
 function ahSafeArray(value) {
