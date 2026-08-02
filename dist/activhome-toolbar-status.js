@@ -1,4 +1,4 @@
-// Activhome Toolbar Status - v0.1.4
+// Activhome Toolbar Status - v0.1.5
 // No build, no dependency.
 //
 // Type: custom:activhome-toolbar-status
@@ -820,7 +820,7 @@ class ActivhomeToolbarStatus extends HTMLElement {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          gap: 6px;
+          gap: 8px;
 
           height: 36px;
           min-width: 42px;
@@ -867,12 +867,15 @@ class ActivhomeToolbarStatus extends HTMLElement {
         }
 
         .count {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+
           min-width: 10px;
 
           font-size: 14px;
           line-height: 1;
           font-weight: 600;
-          text-align: center;
         }
       </style>
 
@@ -1098,7 +1101,7 @@ window.customCards.push({
 });
 
 console.info(
-  "%c ACTIVHOME %c Toolbar Status v0.1.4 ",
+  "%c ACTIVHOME %c Toolbar Status v0.1.5 ",
   "background:#ffc107;color:#111;font-weight:bold;padding:2px 5px;border-radius:3px 0 0 3px;",
   "background:#222;color:#fff;padding:2px 5px;border-radius:0 3px 3px 0;"
 );
