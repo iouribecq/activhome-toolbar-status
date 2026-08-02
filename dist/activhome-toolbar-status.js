@@ -1,4 +1,4 @@
-// Activhome Toolbar Status - v0.1.2
+// Activhome Toolbar Status - v0.1.3
 // No build, no dependency.
 //
 // Type: custom:activhome-toolbar-status
@@ -999,9 +999,29 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
   _render() {
     if (!this._hass) return;
 
-    if (!this.innerHTML) {
+    if (!this.querySelector("ha-entities-picker")) {
       this.innerHTML = `
-        <div style="padding: 4px 0 12px;">
+        <style>
+          :host {
+            display: block;
+            width: 100%;
+          }
+
+          .editor-block {
+            display: block;
+            width: 100%;
+            padding: 4px 0 12px;
+            box-sizing: border-box;
+          }
+
+          ha-entities-picker {
+            display: block;
+            width: 100%;
+            min-height: 48px;
+          }
+        </style>
+
+        <div class="editor-block">
           <div style="font-size:14px;font-weight:500;margin-bottom:4px;">
             Lumières à exclure
           </div>
@@ -1011,18 +1031,30 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
           <ha-entities-picker></ha-entities-picker>
         </div>
       `;
+    }
 
-      this._picker = this.querySelector("ha-entities-picker");
+    this._picker = this.querySelector("ha-entities-picker");
+    if (!this._picker) return;
 
+    if (!this._picker.dataset.listenerBound) {
+      this._picker.dataset.listenerBound = "true";
       this._picker.addEventListener("value-changed", (event) => {
         event.stopPropagation();
         this._setLightExclusions(event.detail?.value || []);
       });
     }
 
-    this._picker.hass = this._hass;
-    this._picker.includeDomains = ["light"];
-    this._picker.value = this._getLightExclusions();
+    const applyPickerState = () => {
+      if (!this._picker || !this._hass) return;
+      this._picker.hass = this._hass;
+      this._picker.includeDomains = ["light"];
+      this._picker.value = this._getLightExclusions();
+    };
+
+    applyPickerState();
+    customElements.whenDefined("ha-entities-picker").then(() => {
+      requestAnimationFrame(applyPickerState);
+    });
   }
 }
 
@@ -1044,7 +1076,7 @@ window.customCards.push({
 });
 
 console.info(
-  "%c ACTIVHOME %c Toolbar Status v0.1.2 ",
+  "%c ACTIVHOME %c Toolbar Status v0.1.3 ",
   "background:#ffc107;color:#111;font-weight:bold;padding:2px 5px;border-radius:3px 0 0 3px;",
   "background:#222;color:#fff;padding:2px 5px;border-radius:0 3px 3px 0;"
 );
