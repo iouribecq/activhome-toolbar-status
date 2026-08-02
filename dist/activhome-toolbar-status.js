@@ -1,4 +1,4 @@
-// Activhome Toolbar Status - v0.2.0
+// Activhome Toolbar Status - v0.2.1
 // No build, no dependency.
 //
 // Type: custom:activhome-toolbar-status
@@ -826,17 +826,20 @@ class ActivhomeToolbarStatus extends HTMLElement {
 
           position: fixed;
           top: 10px;
-          left: auto;
-          right: 170px;
+          left: 0;
+          right: 0;
           z-index: 5;
 
           display: ${categories.length ? "flex" : "none"};
+          align-items: center;
           justify-content: center;
-          gap: 6px;
+          gap: 12px;
 
           width: fit-content;
+          height: 36px;
 
-          margin: 0;
+          margin-left: auto;
+          margin-right: auto;
 
           pointer-events: none;
         }
@@ -844,15 +847,17 @@ class ActivhomeToolbarStatus extends HTMLElement {
         .chip {
           pointer-events: auto;
 
-          display: inline-flex;
+          display: grid;
+          grid-template-columns: 22px auto;
           align-items: center;
           justify-content: center;
-          gap: 8px;
+          column-gap: 8px;
 
           height: 36px;
-          min-width: 42px;
+          min-width: 40px;
 
-          padding: 0 10px;
+          padding: 0;
+          margin: 0;
           box-sizing: border-box;
 
           border: 0;
@@ -876,51 +881,50 @@ class ActivhomeToolbarStatus extends HTMLElement {
         .iconContainer {
           width: 22px;
           height: 22px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          flex: 0 0 22px;
+
+          display: grid;
+          place-items: center;
+
+          line-height: 0;
         }
 
         .iconImg {
           width: 22px;
           height: 22px;
+
           display: block;
           object-fit: contain;
+
           filter: invert(1) brightness(2);
-          transform: translateY(1px);
         }
 
         .chip ha-icon {
+          width: 22px;
+          height: 22px;
+
+          display: block;
+
           --mdc-icon-size: 22px;
 
           color: var(
             --state-icon-active-color,
             var(--amber-color, #ffc107)
           );
-          display: block;
-        }
-
-        .icon-svg {
-          width: 22px;
-          height: 22px;
-          display: block;
-          object-fit: contain;
-          flex: 0 0 auto;
-
-          filter: invert(1) brightness(2);
         }
 
         .count {
-          display:inline-flex;
-          align-items:center;
-          justify-content:center;
-          min-width:10px;
-          height:22px;
-          font-size:14px;
-          line-height:1;
-          font-weight:600;
-          transform: translateY(2px);
+          min-width: 10px;
+          height: 22px;
+
+          display: grid;
+          place-items: center;
+
+          margin: 0;
+          padding: 0;
+
+          font-size: 14px;
+          line-height: 22px;
+          font-weight: 600;
         }
       </style>
 
@@ -1179,7 +1183,7 @@ window.customCards.push({
 });
 
 console.info(
-  "%c ACTIVHOME %c Toolbar Status v0.2.0 ",
+  "%c ACTIVHOME %c Toolbar Status v0.2.1 ",
   "background:#ffc107;color:#111;font-weight:bold;padding:2px 5px;border-radius:3px 0 0 3px;",
   "background:#222;color:#fff;padding:2px 5px;border-radius:0 3px 3px 0;"
 );
