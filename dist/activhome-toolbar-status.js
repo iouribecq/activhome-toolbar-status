@@ -1,4 +1,4 @@
-// Activhome Toolbar Status - v0.1.12
+// Activhome Toolbar Status - v0.1.13
 // No build, no dependency.
 //
 // Type: custom:activhome-toolbar-status
@@ -453,7 +453,7 @@ class ActivhomeToolbarStatusDialog extends HTMLElement {
           min-width: 48px;
 
           margin-right: 10px;
-          padding: 0 10px;
+          padding: 0 4px;
 
           border-radius: 10px;
           border: 1px solid rgba(255, 255, 255, 0.14);
@@ -826,8 +826,8 @@ class ActivhomeToolbarStatus extends HTMLElement {
 
           position: fixed;
           top: 10px;
-          left: 0;
-          right: 0;
+          left: auto;
+          right: 170px;
           z-index: 5;
 
           display: ${categories.length ? "flex" : "none"};
@@ -836,8 +836,7 @@ class ActivhomeToolbarStatus extends HTMLElement {
 
           width: fit-content;
 
-          margin-left: auto;
-          margin-right: auto;
+          margin: 0;
 
           pointer-events: none;
         }
@@ -857,22 +856,11 @@ class ActivhomeToolbarStatus extends HTMLElement {
           box-sizing: border-box;
 
           border: 0;
-          border-radius: 12px;
+          border-radius: 0;
 
-          background: var(
-            --ha-card-background,
-            var(
-              --card-background-color,
-              rgba(30, 30, 30, 0.92)
-            )
-          );
-
+          background: transparent;
           color: var(--primary-text-color, #fff);
-
-          box-shadow: var(
-            --ha-card-box-shadow,
-            0 2px 5px rgba(0, 0, 0, 0.35)
-          );
+          box-shadow: none;
 
           cursor: pointer;
           font: inherit;
@@ -900,6 +888,7 @@ class ActivhomeToolbarStatus extends HTMLElement {
           display: block;
           object-fit: contain;
           filter: invert(1) brightness(2);
+          transform: translateY(1px);
         }
 
         .chip ha-icon {
@@ -909,6 +898,7 @@ class ActivhomeToolbarStatus extends HTMLElement {
             --state-icon-active-color,
             var(--amber-color, #ffc107)
           );
+          display: block;
         }
 
         .icon-svg {
@@ -930,6 +920,7 @@ class ActivhomeToolbarStatus extends HTMLElement {
           font-size:14px;
           line-height:1;
           font-weight:600;
+          transform: translateY(2px);
         }
       </style>
 
@@ -1188,7 +1179,7 @@ window.customCards.push({
 });
 
 console.info(
-  "%c ACTIVHOME %c Toolbar Status v0.1.12 ",
+  "%c ACTIVHOME %c Toolbar Status v0.1.13 ",
   "background:#ffc107;color:#111;font-weight:bold;padding:2px 5px;border-radius:3px 0 0 3px;",
   "background:#222;color:#fff;padding:2px 5px;border-radius:0 3px 3px 0;"
 );
