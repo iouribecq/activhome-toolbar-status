@@ -1,4 +1,4 @@
-// Activhome Toolbar Status - v0.1.13
+// Activhome Toolbar Status - v0.2.0
 // No build, no dependency.
 //
 // Type: custom:activhome-toolbar-status
@@ -1179,7 +1179,7 @@ window.customCards.push({
 });
 
 console.info(
-  "%c ACTIVHOME %c Toolbar Status v0.1.13 ",
+  "%c ACTIVHOME %c Toolbar Status v0.2.0 ",
   "background:#ffc107;color:#111;font-weight:bold;padding:2px 5px;border-radius:3px 0 0 3px;",
   "background:#222;color:#fff;padding:2px 5px;border-radius:0 3px 3px 0;"
 );
