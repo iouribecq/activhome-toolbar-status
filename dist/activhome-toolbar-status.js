@@ -1,4 +1,4 @@
-// Activhome Toolbar Status - v0.1.8
+// Activhome Toolbar Status - v0.1.9
 // No build, no dependency.
 //
 // Type: custom:activhome-toolbar-status
@@ -38,7 +38,7 @@ const AH_STATUS_CATEGORIES = [
     id: "lights",
     title: "Lumières allumées",
     icon: "mdi:lightbulb",
-    inactiveIcon: "mdi:lightbulb-off-outline",
+    inactiveIcon: "mdi:lightbulb",
     domains: ["light"],
 
     isActive: ({ state }) => state === "on",
@@ -54,7 +54,7 @@ const AH_STATUS_CATEGORIES = [
   {
     id: "covers",
     title: "Stores ouverts",
-    icon: "mdi:blinds-open",
+    icon: "mdi:blinds",
     inactiveIcon: "mdi:blinds",
     domains: ["cover"],
 
