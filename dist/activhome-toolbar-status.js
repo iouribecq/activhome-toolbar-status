@@ -1,4 +1,4 @@
-// Activhome Toolbar Status - v0.1.10
+// Activhome Toolbar Status - v0.1.11
 // No build, no dependency.
 //
 // Type: custom:activhome-toolbar-status
@@ -241,6 +241,7 @@ class ActivhomeToolbarStatusDialog extends HTMLElement {
     const category = this._category || {};
     const title = category.title || "Détails";
     const icon = category.icon || "mdi:information-outline";
+    const iconSvg = category.iconSvg || "";
     const stateLabel = category.stateLabel || "Actif";
     const actionLabel = category.action?.label || "ACTION";
 
@@ -257,7 +258,11 @@ class ActivhomeToolbarStatusDialog extends HTMLElement {
               data-entity="${ahEscapeHtml(entityId)}"
               title="${ahEscapeHtml(name)}"
             >
-              <ha-icon icon="${ahEscapeHtml(icon)}"></ha-icon>
+              ${
+                iconSvg
+                  ? `<img class="iconImg" src="${ahEscapeHtml(iconSvg)}">`
+                  : `<ha-icon icon="${ahEscapeHtml(icon)}"></ha-icon>`
+              }
 
               <span class="labels">
                 <span class="name">${ahEscapeHtml(name)}</span>
@@ -421,6 +426,15 @@ class ActivhomeToolbarStatusDialog extends HTMLElement {
             --state-icon-active-color,
             var(--amber-color, #ffc107)
           );
+        }
+
+        .entity .iconImg {
+          width: 22px;
+          height: 22px;
+          object-fit: contain;
+          display: block;
+          flex: 0 0 auto;
+          filter: invert(1) brightness(2);
         }
 
         .labels {
@@ -810,7 +824,7 @@ class ActivhomeToolbarStatus extends HTMLElement {
           >
             ${
               category.iconSvg
-                ? `<img class="icon-svg" src="${ahEscapeHtml(category.iconSvg)}">`
+                ? `<img class="iconImg" src="${ahEscapeHtml(category.iconSvg)}">`
                 : `<ha-icon icon="${ahEscapeHtml(category.icon)}"></ha-icon>`
             }
             <span class="count">${category.count}</span>
@@ -886,18 +900,22 @@ class ActivhomeToolbarStatus extends HTMLElement {
         }
 
         .chip ha-icon {
-        .icon-svg {
-          width: 22px;
-          height: 22px;
-          object-fit: contain;
-          flex: 0 0 auto;
-        }
           --mdc-icon-size: 22px;
 
           color: var(
             --state-icon-active-color,
             var(--amber-color, #ffc107)
           );
+        }
+
+        .iconImg {
+          width: 22px;
+          height: 22px;
+          display: block;
+          object-fit: contain;
+          flex: 0 0 auto;
+
+          filter: invert(1) brightness(2);
         }
 
         .count {
@@ -1171,7 +1189,7 @@ window.customCards.push({
 });
 
 console.info(
-  "%c ACTIVHOME %c Toolbar Status v0.1.10 ",
+  "%c ACTIVHOME %c Toolbar Status v0.1.11 ",
   "background:#ffc107;color:#111;font-weight:bold;padding:2px 5px;border-radius:3px 0 0 3px;",
   "background:#222;color:#fff;padding:2px 5px;border-radius:0 3px 3px 0;"
 );
