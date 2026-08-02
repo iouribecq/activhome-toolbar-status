@@ -1,4 +1,4 @@
-// Activhome Toolbar Status - v0.1.11
+// Activhome Toolbar Status - v0.1.12
 // No build, no dependency.
 //
 // Type: custom:activhome-toolbar-status
@@ -241,7 +241,6 @@ class ActivhomeToolbarStatusDialog extends HTMLElement {
     const category = this._category || {};
     const title = category.title || "Détails";
     const icon = category.icon || "mdi:information-outline";
-    const iconSvg = category.iconSvg || "";
     const stateLabel = category.stateLabel || "Actif";
     const actionLabel = category.action?.label || "ACTION";
 
@@ -258,11 +257,7 @@ class ActivhomeToolbarStatusDialog extends HTMLElement {
               data-entity="${ahEscapeHtml(entityId)}"
               title="${ahEscapeHtml(name)}"
             >
-              ${
-                iconSvg
-                  ? `<img class="iconImg" src="${ahEscapeHtml(iconSvg)}">`
-                  : `<ha-icon icon="${ahEscapeHtml(icon)}"></ha-icon>`
-              }
+              <ha-icon icon="${ahEscapeHtml(icon)}"></ha-icon>
 
               <span class="labels">
                 <span class="name">${ahEscapeHtml(name)}</span>
@@ -426,15 +421,6 @@ class ActivhomeToolbarStatusDialog extends HTMLElement {
             --state-icon-active-color,
             var(--amber-color, #ffc107)
           );
-        }
-
-        .entity .iconImg {
-          width: 22px;
-          height: 22px;
-          object-fit: contain;
-          display: block;
-          flex: 0 0 auto;
-          filter: invert(1) brightness(2);
         }
 
         .labels {
@@ -822,11 +808,11 @@ class ActivhomeToolbarStatus extends HTMLElement {
             title="${category.count} élément(s) actif(s)"
             aria-label="${category.count} élément(s) actif(s)"
           >
-            ${
+            <span class="iconContainer">${
               category.iconSvg
                 ? `<img class="iconImg" src="${ahEscapeHtml(category.iconSvg)}">`
                 : `<ha-icon icon="${ahEscapeHtml(category.icon)}"></ha-icon>`
-            }
+            }</span>
             <span class="count">${category.count}</span>
           </button>
         `;
@@ -899,6 +885,23 @@ class ActivhomeToolbarStatus extends HTMLElement {
           filter: brightness(1.08);
         }
 
+        .iconContainer {
+          width: 22px;
+          height: 22px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex: 0 0 22px;
+        }
+
+        .iconImg {
+          width: 22px;
+          height: 22px;
+          display: block;
+          object-fit: contain;
+          filter: invert(1) brightness(2);
+        }
+
         .chip ha-icon {
           --mdc-icon-size: 22px;
 
@@ -908,7 +911,7 @@ class ActivhomeToolbarStatus extends HTMLElement {
           );
         }
 
-        .iconImg {
+        .icon-svg {
           width: 22px;
           height: 22px;
           display: block;
@@ -919,18 +922,14 @@ class ActivhomeToolbarStatus extends HTMLElement {
         }
 
         .count {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-
-          min-width: 10px;
-
-          font-size: 14px;
-          line-height: 1;
-          font-weight: 600;
-
-          position: relative;
-          top: 1px;
+          display:inline-flex;
+          align-items:center;
+          justify-content:center;
+          min-width:10px;
+          height:22px;
+          font-size:14px;
+          line-height:1;
+          font-weight:600;
         }
       </style>
 
@@ -1189,7 +1188,7 @@ window.customCards.push({
 });
 
 console.info(
-  "%c ACTIVHOME %c Toolbar Status v0.1.11 ",
+  "%c ACTIVHOME %c Toolbar Status v0.1.12 ",
   "background:#ffc107;color:#111;font-weight:bold;padding:2px 5px;border-radius:3px 0 0 3px;",
   "background:#222;color:#fff;padding:2px 5px;border-radius:0 3px 3px 0;"
 );
