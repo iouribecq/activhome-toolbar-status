@@ -1,4 +1,4 @@
-// Activhome Toolbar Status - v0.1.5
+// Activhome Toolbar Status - v0.1.6
 // No build, no dependency.
 //
 // Type: custom:activhome-toolbar-status
@@ -876,6 +876,9 @@ class ActivhomeToolbarStatus extends HTMLElement {
           font-size: 14px;
           line-height: 1;
           font-weight: 600;
+
+          position: relative;
+          top: 1px;
         }
       </style>
 
