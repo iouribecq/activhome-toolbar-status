@@ -1,10 +1,11 @@
-// Activhome Toolbar Status - v0.1.7
+// Activhome Toolbar Status - v0.1.8
 // No build, no dependency.
 //
 // Type: custom:activhome-toolbar-status
 //
-// Current category:
+// Current categories:
 // - lights: light.* entities with state "on"
+// - covers: cover.* entities with state "open" or "opening"
 //
 // Features:
 // - Displays a light chip in the Home Assistant top toolbar.
@@ -12,7 +13,7 @@
 // - Opens a popup with friendly names.
 // - Quick OFF action.
 // - Popup updates live when a light changes state elsewhere.
-// - Visual editor to exclude unwanted light entities.
+// - Visual editor to exclude unwanted light and cover entities.
 //
 // Minimal config:
 // type: custom:activhome-toolbar-status
@@ -24,6 +25,9 @@
 //     exclude:
 //       - light.browser_screen
 //       - light.nspanel_screen
+//   - id: covers
+//     exclude:
+//       - cover.porte_garage
 
 const AH_TOOLBAR_TAG = "activhome-toolbar-status";
 const AH_TOOLBAR_DIALOG_TAG = "activhome-toolbar-status-dialog";
@@ -47,13 +51,11 @@ const AH_STATUS_CATEGORIES = [
 
     stateLabel: "Lumière · Allumée",
   },
-  ,
   {
     id: "covers",
     title: "Stores ouverts",
     icon: "mdi:blinds-open",
     inactiveIcon: "mdi:blinds",
-
     domains: ["cover"],
 
     isActive: ({ state }) =>
@@ -66,7 +68,7 @@ const AH_STATUS_CATEGORIES = [
     },
 
     stateLabel: "Store · Ouvert",
-  }
+  },
 ];
 
 function ahSafeArray(value) {
@@ -976,28 +978,35 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
     this._render();
   }
 
-  _getLightExclusions() {
+  _getCategoryExclusions(categoryId) {
     return ahFindCategoryConfig(
       this._config,
-      "lights"
+      categoryId
     ).exclude || [];
   }
 
-  _setLightExclusions(exclusions) {
+  _setCategoryExclusions({
+    lights,
+    covers,
+  }) {
     const currentCategories = ahNormalizeCategories(
       this._config.categories
     );
 
     const otherCategories = currentCategories.filter(
-      (category) => category.id !== "lights"
+      (category) =>
+        category.id !== "lights" &&
+        category.id !== "covers"
     );
-
-    const cleanExclusions = ahSafeArray(exclusions);
 
     const nextCategories = [
       {
         id: "lights",
-        exclude: cleanExclusions,
+        exclude: ahSafeArray(lights),
+      },
+      {
+        id: "covers",
+        exclude: ahSafeArray(covers),
       },
       ...otherCategories,
     ];
@@ -1024,10 +1033,12 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
   _onValueChanged(event) {
     event.stopPropagation();
 
-    const exclusions =
-      event.detail?.value?.excluded_lights || [];
+    const value = event.detail?.value || {};
 
-    this._setLightExclusions(exclusions);
+    this._setCategoryExclusions({
+      lights: value.excluded_lights || [],
+      covers: value.excluded_covers || [],
+    });
   }
 
   _render() {
@@ -1067,9 +1078,9 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
         </style>
 
         <div class="editor">
-          <div class="title">Lumières à exclure</div>
+          <div class="title">Éléments à exclure</div>
           <div class="help">
-            Sélectionne les entités light.* qui ne doivent pas être comptées.
+            Sélectionne les lumières et les stores qui ne doivent pas être comptés.
           </div>
           <ha-form></ha-form>
         </div>
@@ -1096,13 +1107,37 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
           },
         },
       },
+      {
+        name: "excluded_covers",
+        selector: {
+          entity: {
+            multiple: true,
+            filter: {
+              domain: "cover",
+            },
+          },
+        },
+      },
     ];
 
     this._form.data = {
-      excluded_lights: this._getLightExclusions(),
+      excluded_lights:
+        this._getCategoryExclusions("lights"),
+      excluded_covers:
+        this._getCategoryExclusions("covers"),
     };
 
-    this._form.computeLabel = () => "Entités exclues";
+    this._form.computeLabel = (schema) => {
+      if (schema.name === "excluded_lights") {
+        return "Lumières exclues";
+      }
+
+      if (schema.name === "excluded_covers") {
+        return "Stores exclus";
+      }
+
+      return schema.name;
+    };
   }
 }
 
@@ -1124,7 +1159,7 @@ window.customCards.push({
 });
 
 console.info(
-  "%c ACTIVHOME %c Toolbar Status v0.1.5 ",
+  "%c ACTIVHOME %c Toolbar Status v0.1.8 ",
   "background:#ffc107;color:#111;font-weight:bold;padding:2px 5px;border-radius:3px 0 0 3px;",
   "background:#222;color:#fff;padding:2px 5px;border-radius:0 3px 3px 0;"
 );
