@@ -1,4 +1,4 @@
-// Activhome Toolbar Status - v0.1.1
+// Activhome Toolbar Status - v0.1.2
 // No build, no dependency.
 //
 // Type: custom:activhome-toolbar-status
@@ -560,20 +560,33 @@ class ActivhomeToolbarStatus extends HTMLElement {
   }
 
   getCardSize() {
-    return 0;
+    return this._isEditMode() || this._isPreviewMode() ? 1 : 0;
   }
 
-  _isPreviewOrEditMode() {
-    return Boolean(
-      this.closest(
-        [
-          "hui-card-element-editor",
-          "hui-card-preview",
-          "hui-dialog-edit-card",
-          "hui-card-options",
-        ].join(",")
-      )
-    );
+  _isEditMode() {
+    try {
+      if (this._hass?.lovelace?.editMode === true) {
+        return true;
+      }
+
+      return Boolean(
+        this.closest(
+          [
+            "hui-card-element-editor",
+            "hui-card-options",
+            "hui-dialog-edit-card",
+            "hui-dialog-edit-view",
+            "hui-editor",
+          ].join(",")
+        )
+      );
+    } catch (_error) {
+      return false;
+    }
+  }
+
+  _isPreviewMode() {
+    return Boolean(this.closest("hui-card-preview"));
   }
 
   _collectCategoryEntities(category) {
@@ -649,12 +662,17 @@ class ActivhomeToolbarStatus extends HTMLElement {
     if (!this.shadowRoot || !this._config) return;
 
     const activeCategories = this._collectActiveCategories();
+    const editMode = this._isEditMode();
+    const previewMode = this._isPreviewMode();
 
-    const signature = activeCategories
+    const entitySignature = activeCategories
       .map((category) => {
         return `${category.id}:${category.entities.join("|")}`;
       })
       .join("::");
+
+    const signature =
+      `${entitySignature}::edit=${editMode}::preview=${previewMode}`;
 
     if (
       signature === this._signature &&
@@ -672,7 +690,89 @@ class ActivhomeToolbarStatus extends HTMLElement {
 
   _render() {
     const categories = this._activeCategories || [];
-    const preview = this._isPreviewOrEditMode();
+    const editMode = this._isEditMode();
+    const previewMode = this._isPreviewMode();
+    const editorDisplay = editMode || previewMode;
+
+    const totalCount = categories.reduce(
+      (sum, category) => sum + category.count,
+      0
+    );
+
+    const excludedLights = ahFindCategoryConfig(
+      this._config,
+      "lights"
+    ).exclude?.length || 0;
+
+    if (editorDisplay) {
+      this.shadowRoot.innerHTML = `
+        <style>
+          :host {
+            position: relative;
+            inset: auto;
+            z-index: auto;
+
+            display: block;
+            width: 100%;
+            margin: 0;
+
+            pointer-events: auto;
+          }
+
+          ha-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            min-height: 64px;
+            padding: 12px 14px;
+            box-sizing: border-box;
+
+            cursor: pointer;
+          }
+
+          .icon {
+            flex: 0 0 auto;
+            --mdc-icon-size: 26px;
+            color: var(
+              --state-icon-active-color,
+              var(--amber-color, #ffc107)
+            );
+          }
+
+          .text {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+          }
+
+          .title {
+            font-size: 15px;
+            font-weight: 500;
+          }
+
+          .subtitle {
+            font-size: 12px;
+            opacity: 0.72;
+          }
+        </style>
+
+        <ha-card>
+          <ha-icon class="icon" icon="mdi:lightbulb-group"></ha-icon>
+
+          <div class="text">
+            <div class="title">Activhome – Toolbar Status</div>
+            <div class="subtitle">
+              ${totalCount} lumière(s) allumée(s) ·
+              ${excludedLights} exclusion(s)
+            </div>
+          </div>
+        </ha-card>
+      `;
+
+      return;
+    }
 
     const chipsHtml = categories
       .map((category) => {
@@ -702,7 +802,7 @@ class ActivhomeToolbarStatus extends HTMLElement {
           right: 0;
           z-index: 5;
 
-          display: ${categories.length || preview ? "flex" : "none"};
+          display: ${categories.length ? "flex" : "none"};
           justify-content: center;
           gap: 6px;
 
@@ -712,18 +812,6 @@ class ActivhomeToolbarStatus extends HTMLElement {
           margin-right: auto;
 
           pointer-events: none;
-        }
-
-        :host-context(hui-card-preview),
-        :host-context(hui-card-element-editor),
-        :host-context(hui-dialog-edit-card) {
-          position: relative;
-          top: auto;
-          left: auto;
-          right: auto;
-          z-index: auto;
-
-          margin: 0;
         }
 
         .chip {
@@ -786,40 +874,9 @@ class ActivhomeToolbarStatus extends HTMLElement {
           font-weight: 600;
           text-align: center;
         }
-
-        .previewText {
-          pointer-events: auto;
-
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-
-          height: 36px;
-          padding: 0 10px;
-
-          border-radius: 12px;
-
-          background: var(
-            --ha-card-background,
-            var(
-              --card-background-color,
-              rgba(30, 30, 30, 0.92)
-            )
-          );
-
-          font-size: 12px;
-          opacity: 0.72;
-        }
       </style>
 
-      ${
-        chipsHtml ||
-        (
-          preview
-            ? `<div class="previewText">Aucun élément actif</div>`
-            : ""
-        )
-      }
+      ${chipsHtml}
     `;
 
     this.shadowRoot
@@ -987,7 +1044,7 @@ window.customCards.push({
 });
 
 console.info(
-  "%c ACTIVHOME %c Toolbar Status v0.1.1 ",
+  "%c ACTIVHOME %c Toolbar Status v0.1.2 ",
   "background:#ffc107;color:#111;font-weight:bold;padding:2px 5px;border-radius:3px 0 0 3px;",
   "background:#222;color:#fff;padding:2px 5px;border-radius:0 3px 3px 0;"
 );
