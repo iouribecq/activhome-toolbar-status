@@ -1,4 +1,4 @@
-// Activhome Toolbar Status - v0.1.9
+// Activhome Toolbar Status - v0.1.10
 // No build, no dependency.
 //
 // Type: custom:activhome-toolbar-status
@@ -8,11 +8,11 @@
 // - covers: cover.* entities with state "open" or "opening"
 //
 // Features:
-// - Displays a light chip in the Home Assistant top toolbar.
-// - Shows the number of active lights.
+// - Displays active category chips in the Home Assistant top toolbar.
+// - Shows the number of active entities.
 // - Opens a popup with friendly names.
-// - Quick OFF action.
-// - Popup updates live when a light changes state elsewhere.
+// - Quick actions (OFF / FERMER).
+// - Popup updates live when an entity changes state elsewhere.
 // - Visual editor to exclude unwanted light and cover entities.
 //
 // Minimal config:
@@ -25,9 +25,11 @@
 //     exclude:
 //       - light.browser_screen
 //       - light.nspanel_screen
+//
 //   - id: covers
 //     exclude:
-//       - cover.porte_garage
+//       - cover.ecran_salon
+//       - cover.store_banne_pool_house
 
 const AH_TOOLBAR_TAG = "activhome-toolbar-status";
 const AH_TOOLBAR_DIALOG_TAG = "activhome-toolbar-status-dialog";
@@ -54,7 +56,7 @@ const AH_STATUS_CATEGORIES = [
   {
     id: "covers",
     title: "Stores ouverts",
-    icon: "mdi:blinds",
+    iconSvg: "/local/community/activhome-icons/icons/store_0.svg?v=1",
     inactiveIcon: "mdi:blinds",
     domains: ["cover"],
 
@@ -806,7 +808,11 @@ class ActivhomeToolbarStatus extends HTMLElement {
             title="${category.count} élément(s) actif(s)"
             aria-label="${category.count} élément(s) actif(s)"
           >
-            <ha-icon icon="${ahEscapeHtml(category.icon)}"></ha-icon>
+            ${
+              category.iconSvg
+                ? `<img class="icon-svg" src="${ahEscapeHtml(category.iconSvg)}">`
+                : `<ha-icon icon="${ahEscapeHtml(category.icon)}"></ha-icon>`
+            }
             <span class="count">${category.count}</span>
           </button>
         `;
@@ -880,6 +886,12 @@ class ActivhomeToolbarStatus extends HTMLElement {
         }
 
         .chip ha-icon {
+        .icon-svg {
+          width: 22px;
+          height: 22px;
+          object-fit: contain;
+          flex: 0 0 auto;
+        }
           --mdc-icon-size: 22px;
 
           color: var(
@@ -1159,7 +1171,7 @@ window.customCards.push({
 });
 
 console.info(
-  "%c ACTIVHOME %c Toolbar Status v0.1.8 ",
+  "%c ACTIVHOME %c Toolbar Status v0.1.10 ",
   "background:#ffc107;color:#111;font-weight:bold;padding:2px 5px;border-radius:3px 0 0 3px;",
   "background:#222;color:#fff;padding:2px 5px;border-radius:0 3px 3px 0;"
 );
