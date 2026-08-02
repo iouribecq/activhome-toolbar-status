@@ -1,4 +1,4 @@
-// Activhome Toolbar Status - v0.1.3
+// Activhome Toolbar Status - v0.1.4
 // No build, no dependency.
 //
 // Type: custom:activhome-toolbar-status
@@ -931,16 +931,13 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
 
     this._hass = null;
     this._config = {};
-    this._picker = null;
+    this._form = null;
+
+    this._onValueChanged = this._onValueChanged.bind(this);
   }
 
   set hass(hass) {
     this._hass = hass;
-
-    if (this._picker) {
-      this._picker.hass = hass;
-    }
-
     this._render();
   }
 
@@ -969,10 +966,12 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
       (category) => category.id !== "lights"
     );
 
+    const cleanExclusions = ahSafeArray(exclusions);
+
     const nextCategories = [
       {
         id: "lights",
-        exclude: ahSafeArray(exclusions),
+        exclude: cleanExclusions,
       },
       ...otherCategories,
     ];
@@ -996,10 +995,19 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
     );
   }
 
+  _onValueChanged(event) {
+    event.stopPropagation();
+
+    const exclusions =
+      event.detail?.value?.excluded_lights || [];
+
+    this._setLightExclusions(exclusions);
+  }
+
   _render() {
     if (!this._hass) return;
 
-    if (!this.querySelector("ha-entities-picker")) {
+    if (!this._form) {
       this.innerHTML = `
         <style>
           :host {
@@ -1007,54 +1015,68 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
             width: 100%;
           }
 
-          .editor-block {
+          .editor {
             display: block;
             width: 100%;
             padding: 4px 0 12px;
             box-sizing: border-box;
           }
 
-          ha-entities-picker {
+          .title {
+            margin-bottom: 4px;
+            font-size: 14px;
+            font-weight: 500;
+          }
+
+          .help {
+            margin-bottom: 10px;
+            font-size: 12px;
+            opacity: 0.72;
+          }
+
+          ha-form {
             display: block;
             width: 100%;
-            min-height: 48px;
           }
         </style>
 
-        <div class="editor-block">
-          <div style="font-size:14px;font-weight:500;margin-bottom:4px;">
-            Lumières à exclure
-          </div>
-          <div style="font-size:12px;opacity:.72;margin-bottom:10px;">
+        <div class="editor">
+          <div class="title">Lumières à exclure</div>
+          <div class="help">
             Sélectionne les entités light.* qui ne doivent pas être comptées.
           </div>
-          <ha-entities-picker></ha-entities-picker>
+          <ha-form></ha-form>
         </div>
       `;
+
+      this._form = this.querySelector("ha-form");
+      this._form.addEventListener(
+        "value-changed",
+        this._onValueChanged
+      );
     }
 
-    this._picker = this.querySelector("ha-entities-picker");
-    if (!this._picker) return;
+    this._form.hass = this._hass;
 
-    if (!this._picker.dataset.listenerBound) {
-      this._picker.dataset.listenerBound = "true";
-      this._picker.addEventListener("value-changed", (event) => {
-        event.stopPropagation();
-        this._setLightExclusions(event.detail?.value || []);
-      });
-    }
+    this._form.schema = [
+      {
+        name: "excluded_lights",
+        selector: {
+          entity: {
+            multiple: true,
+            filter: {
+              domain: "light",
+            },
+          },
+        },
+      },
+    ];
 
-    const applyPickerState = () => {
-      if (!this._picker || !this._hass) return;
-      this._picker.hass = this._hass;
-      this._picker.includeDomains = ["light"];
-      this._picker.value = this._getLightExclusions();
+    this._form.data = {
+      excluded_lights: this._getLightExclusions(),
     };
 
-    applyPickerState();
-    customElements.whenDefined("ha-entities-picker").then(() => {
-      requestAnimationFrame(applyPickerState);
-    });
+    this._form.computeLabel = () => "Entités exclues";
   }
 }
 
@@ -1076,7 +1098,7 @@ window.customCards.push({
 });
 
 console.info(
-  "%c ACTIVHOME %c Toolbar Status v0.1.3 ",
+  "%c ACTIVHOME %c Toolbar Status v0.1.4 ",
   "background:#ffc107;color:#111;font-weight:bold;padding:2px 5px;border-radius:3px 0 0 3px;",
   "background:#222;color:#fff;padding:2px 5px;border-radius:0 3px 3px 0;"
 );
