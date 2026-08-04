@@ -1,4 +1,4 @@
-// Activhome Toolbar Status - v0.2.1
+// Activhome Toolbar Status - v0.2.2
 // No build, no dependency.
 //
 // Type: custom:activhome-toolbar-status
@@ -6,6 +6,7 @@
 // Current categories:
 // - lights: light.* entities with state "on"
 // - covers: cover.* entities with state "open" or "opening"
+// - openings: binary_sensor.* with device_class door/window/opening/garage_door and state "on"
 //
 // Features:
 // - Displays active category chips in the Home Assistant top toolbar.
@@ -13,7 +14,7 @@
 // - Opens a popup with friendly names.
 // - Quick actions (OFF / FERMER).
 // - Popup updates live when an entity changes state elsewhere.
-// - Visual editor to exclude unwanted light and cover entities.
+// - Visual editor to exclude unwanted light, cover and opening entities.
 //
 // Minimal config:
 // type: custom:activhome-toolbar-status
@@ -30,6 +31,10 @@
 //     exclude:
 //       - cover.ecran_salon
 //       - cover.store_banne_pool_house
+//
+//   - id: openings
+//     exclude:
+//       - binary_sensor.alarme_porte_fitness
 
 const AH_TOOLBAR_TAG = "activhome-toolbar-status";
 const AH_TOOLBAR_DIALOG_TAG = "activhome-toolbar-status-dialog";
@@ -70,6 +75,22 @@ const AH_STATUS_CATEGORIES = [
     },
 
     stateLabel: "Store · Ouvert",
+  },
+  {
+    id: "openings",
+    title: "Accès ouverts",
+    icon: "mdi:door-open",
+    domains: ["binary_sensor"],
+
+    isActive: ({ state, attributes }) =>
+      state === "on" &&
+      ["door", "window", "opening", "garage_door"].includes(
+        attributes?.device_class
+      ),
+
+    action: null,
+
+    stateLabel: "Ouvert(e)",
   },
 ];
 
@@ -242,7 +263,7 @@ class ActivhomeToolbarStatusDialog extends HTMLElement {
     const title = category.title || "Détails";
     const icon = category.icon || "mdi:information-outline";
     const stateLabel = category.stateLabel || "Actif";
-    const actionLabel = category.action?.label || "ACTION";
+    const actionLabel = category.action?.label || "";
 
     const rows = this._entities
       .map((entityId) => {
@@ -265,14 +286,18 @@ class ActivhomeToolbarStatusDialog extends HTMLElement {
               </span>
             </button>
 
-            <button
-              class="quick"
-              type="button"
-              data-action="quick"
-              data-entity="${ahEscapeHtml(entityId)}"
-            >
-              ${ahEscapeHtml(actionLabel)}
-            </button>
+            ${
+              actionLabel
+                ? `<button
+                    class="quick"
+                    type="button"
+                    data-action="quick"
+                    data-entity="${ahEscapeHtml(entityId)}"
+                  >
+                    ${ahEscapeHtml(actionLabel)}
+                  </button>`
+                : ""
+            }
           </div>
         `;
       })
@@ -1012,6 +1037,7 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
   _setCategoryExclusions({
     lights,
     covers,
+    openings,
   }) {
     const currentCategories = ahNormalizeCategories(
       this._config.categories
@@ -1020,7 +1046,8 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
     const otherCategories = currentCategories.filter(
       (category) =>
         category.id !== "lights" &&
-        category.id !== "covers"
+        category.id !== "covers" &&
+        category.id !== "openings"
     );
 
     const nextCategories = [
@@ -1031,6 +1058,10 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
       {
         id: "covers",
         exclude: ahSafeArray(covers),
+      },
+      {
+        id: "openings",
+        exclude: ahSafeArray(openings),
       },
       ...otherCategories,
     ];
@@ -1062,6 +1093,7 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
     this._setCategoryExclusions({
       lights: value.excluded_lights || [],
       covers: value.excluded_covers || [],
+      openings: value.excluded_openings || [],
     });
   }
 
@@ -1104,7 +1136,7 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
         <div class="editor">
           <div class="title">Éléments à exclure</div>
           <div class="help">
-            Sélectionne les lumières et les stores qui ne doivent pas être comptés.
+            Sélectionne les lumières, les stores et les ouvertures qui ne doivent pas être comptés.
           </div>
           <ha-form></ha-form>
         </div>
@@ -1142,6 +1174,17 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
           },
         },
       },
+      {
+        name: "excluded_openings",
+        selector: {
+          entity: {
+            multiple: true,
+            filter: {
+              domain: "binary_sensor",
+            },
+          },
+        },
+      },
     ];
 
     this._form.data = {
@@ -1149,6 +1192,8 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
         this._getCategoryExclusions("lights"),
       excluded_covers:
         this._getCategoryExclusions("covers"),
+      excluded_openings:
+        this._getCategoryExclusions("openings"),
     };
 
     this._form.computeLabel = (schema) => {
@@ -1158,6 +1203,10 @@ class ActivhomeToolbarStatusEditor extends HTMLElement {
 
       if (schema.name === "excluded_covers") {
         return "Stores exclus";
+      }
+
+      if (schema.name === "excluded_openings") {
+        return "Ouvertures exclues";
       }
 
       return schema.name;
@@ -1183,7 +1232,7 @@ window.customCards.push({
 });
 
 console.info(
-  "%c ACTIVHOME %c Toolbar Status v0.2.1 ",
+  "%c ACTIVHOME %c Toolbar Status v0.2.2 ",
   "background:#ffc107;color:#111;font-weight:bold;padding:2px 5px;border-radius:3px 0 0 3px;",
   "background:#222;color:#fff;padding:2px 5px;border-radius:0 3px 3px 0;"
 );
