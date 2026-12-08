@@ -1,4 +1,5 @@
-// Activhome Toolbar Status - v0.2.2
+// Activhome Toolbar Status - v0.2.3
+// CHANGELOG v0.2.3 : CORRECTIF INSTALLATION: hacs.json était vide ; HACS refusait la mise à jour (« missing the hacs.json file »). Code de la carte inchangé.
 // No build, no dependency.
 //
 // Type: custom:activhome-toolbar-status
@@ -1232,7 +1233,7 @@ window.customCards.push({
 });
 
 console.info(
-  "%c ACTIVHOME %c Toolbar Status v0.2.2 ",
+  "%c ACTIVHOME %c Toolbar Status v0.2.3 ",
   "background:#ffc107;color:#111;font-weight:bold;padding:2px 5px;border-radius:3px 0 0 3px;",
   "background:#222;color:#fff;padding:2px 5px;border-radius:0 3px 3px 0;"
 );
